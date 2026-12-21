@@ -1,0 +1,1395 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ujian Online Informatika Kelas VII</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+    .table-excel {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+    }
+    .table-excel th,
+    .table-excel td {
+      border: 1px solid #cbd5e1;
+      padding: 0.5rem 0.75rem;
+      text-align: left;
+    }
+    .table-excel thead th {
+      background-color: #f1f5f9;
+      font-weight: 700;
+      color: #334155;
+      text-align: center;
+    }
+    .table-excel .row-header {
+      background-color: #f1f5f9;
+      font-weight: 700;
+      color: #475569;
+      text-align: center;
+      width: 2.5rem;
+    }
+    @keyframes pulseRed {
+      0%, 100% { background-color: rgba(220, 38, 38, 0.92); }
+      50% { background-color: rgba(153, 27, 27, 0.96); }
+    }
+    .alarm-overlay {
+      animation: pulseRed 0.8s infinite;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen antialiased">
+
+  <!-- ==================== START SCREEN ==================== -->
+  <div id="start-screen" class="min-h-screen flex items-center justify-center p-4 sm:p-6 relative">
+    <!-- Tombol Panel Guru di pojok kanan atas -->
+    <button type="button" id="btn-open-teacher-pin"
+      class="absolute top-4 right-4 inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold shadow-md transition cursor-pointer">
+      <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z" />
+      </svg>
+      <span>Panel Guru (Rekap & Excel)</span>
+    </button>
+
+    <div class="w-full max-w-2xl bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden mt-12 sm:mt-0">
+      <!-- Header Card -->
+      <div class="bg-gradient-to-r from-indigo-600 to-blue-600 p-6 sm:p-8 text-white">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/20 text-xs font-semibold tracking-wide uppercase mb-3">
+          <span>Informatika Kelas VII</span>
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-extrabold leading-tight">
+          Ujian Online Informatika
+        </h1>
+        <p class="mt-2 text-indigo-100 text-sm sm:text-base">
+          Pengolahan Data, Literasi Digital, dan Literasi Informasi &bull; 40 Soal
+        </p>
+      </div>
+
+      <!-- Form & Info -->
+      <div class="p-6 sm:p-8 space-y-6">
+        <!-- Anti-Cheat Warning Box -->
+        <div class="rounded-xl bg-amber-50 border border-amber-300 p-4 flex gap-3 items-start">
+          <svg class="w-6 h-6 text-amber-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
+          </svg>
+          <div class="text-sm text-amber-900">
+            <p class="font-bold">Peringatan Sistem Anti-Kecurangan Aktif!</p>
+            <ul class="mt-1 list-disc list-inside space-y-1 text-amber-800">
+              <li>Dilarang berpindah tab browser atau membuka aplikasi lain selama ujian.</li>
+              <li>Sistem akan membunyikan <strong>suara alarm sirine keras</strong> dan mencatat pelanggaran secara otomatis.</li>
+              <li>Batas maksimal pelanggaran adalah <strong>3 kali</strong>. Pada pelanggaran ke-4, <strong>ujian otomatis diblokir permanen</strong>.</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Peringatan Duplikat -->
+        <div id="duplicate-warning" class="hidden rounded-xl bg-red-50 border border-red-300 p-4 text-sm text-red-800 font-medium"></div>
+
+        <!-- Identity Form -->
+        <form id="start-form" class="space-y-4">
+          <div>
+            <label for="student-name" class="block text-sm font-semibold text-slate-700 mb-1">Nama Lengkap <span class="text-red-500">*</span></label>
+            <input type="text" id="student-name" required placeholder="Contoh: Budi Santoso"
+              class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" />
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="student-class" class="block text-sm font-semibold text-slate-700 mb-1">Kelas <span class="text-red-500">*</span></label>
+              <select id="student-class" required
+                class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                <option value="">-- Pilih Kelas --</option>
+                <option value="7A">7A</option>
+                <option value="7B">7B</option>
+                <option value="7C">7C</option>
+                <option value="7D">7D</option>
+                <option value="7E">7E</option>
+                <option value="7F">7F</option>
+                <option value="7G">7G</option>
+                <option value="7H">7H</option>
+                <option value="7I">7I</option>
+                <option value="7J">7J</option>
+              </select>
+            </div>
+            <div>
+              <label for="student-absen" class="block text-sm font-semibold text-slate-700 mb-1">No. Absen <span class="text-red-500">*</span></label>
+              <input type="number" id="student-absen" required min="1" max="45" placeholder="1 - 45"
+                class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" />
+            </div>
+          </div>
+
+          <div>
+            <label for="exam-duration" class="block text-sm font-semibold text-slate-700 mb-1">Durasi Pengerjaan</label>
+            <select id="exam-duration"
+              class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+              <option value="60" selected>60 Menit (Standar)</option>
+              <option value="45">45 Menit</option>
+              <option value="90">90 Menit</option>
+              <option value="30">30 Menit</option>
+            </select>
+          </div>
+
+          <div class="grid grid-cols-3 gap-3 pt-2 text-center">
+            <div class="rounded-xl bg-slate-100 p-3">
+              <p class="text-lg font-bold text-indigo-600">20</p>
+              <p class="text-xs text-slate-600 font-medium">Pilihan Ganda</p>
+            </div>
+            <div class="rounded-xl bg-slate-100 p-3">
+              <p class="text-lg font-bold text-emerald-600">10</p>
+              <p class="text-xs text-slate-600 font-medium">Benar / Salah</p>
+            </div>
+            <div class="rounded-xl bg-slate-100 p-3">
+              <p class="text-lg font-bold text-violet-600">10</p>
+              <p class="text-xs text-slate-600 font-medium">Multiple Answer</p>
+            </div>
+          </div>
+
+          <button type="submit"
+            class="w-full mt-2 bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-bold py-3.5 px-6 rounded-xl shadow-lg shadow-indigo-600/25 transition flex items-center justify-center gap-2 cursor-pointer">
+            <span>Mulai Ujian Sekarang</span>
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+            </svg>
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== EXAM SCREEN ==================== -->
+  <div id="exam-screen" class="hidden min-h-screen flex flex-col">
+    <!-- Sticky Top Header -->
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+      <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+        <!-- Student Info -->
+        <div class="min-w-0">
+          <p id="header-student-info" class="text-sm font-bold text-slate-800 truncate">Nama Siswa</p>
+          <p id="header-progress-text" class="text-xs text-slate-500 font-medium">Terjawab: 0 / 40 soal</p>
+        </div>
+
+        <!-- Timer & Violations -->
+        <div class="flex items-center gap-2 sm:gap-3">
+          <div id="violation-badge" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs sm:text-sm font-bold">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" />
+            </svg>
+            <span>Pelanggaran: <span id="violation-count">0</span> / 3</span>
+          </div>
+
+          <div id="timer-badge" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900 text-white text-xs sm:text-sm font-mono font-bold shadow">
+            <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <span id="timer-display">60:00</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Progress Bar -->
+      <div class="w-full h-1.5 bg-slate-200">
+        <div id="progress-bar" class="h-full bg-indigo-600 transition-all duration-300" style="width: 0%"></div>
+      </div>
+
+      <!-- Section Navigation Tabs -->
+      <div class="max-w-5xl mx-auto px-4 py-2 flex items-center gap-2 overflow-x-auto">
+        <button type="button" data-section="A" class="section-tab px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition cursor-pointer bg-indigo-600 text-white">
+          Bagian A: PG (1–20)
+        </button>
+        <button type="button" data-section="B" class="section-tab px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition cursor-pointer bg-slate-100 text-slate-700 hover:bg-slate-200">
+          Bagian B: Benar/Salah (21–30)
+        </button>
+        <button type="button" data-section="C" class="section-tab px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition cursor-pointer bg-slate-100 text-slate-700 hover:bg-slate-200">
+          Bagian C: Multiple Answer (31–40)
+        </button>
+      </div>
+    </header>
+
+    <!-- Questions Container -->
+    <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6 space-y-6">
+      <!-- Section A -->
+      <section id="section-A" class="space-y-5">
+        <div class="bg-indigo-50 border border-indigo-200 rounded-xl p-4">
+          <h2 class="text-base sm:text-lg font-bold text-indigo-900">A. PILIHAN GANDA (Nomor 1–20)</h2>
+          <p class="text-xs sm:text-sm text-indigo-700">Pilih satu jawaban yang paling tepat.</p>
+        </div>
+        <div id="questions-A" class="space-y-5"></div>
+      </section>
+
+      <!-- Section B -->
+      <section id="section-B" class="hidden space-y-5">
+        <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-4">
+          <h2 class="text-base sm:text-lg font-bold text-emerald-900">B. PILIHAN GANDA KOMPLEKS — BENAR / SALAH (Nomor 21–30)</h2>
+          <p class="text-xs sm:text-sm text-emerald-700">Pilih <strong>Benar</strong> atau <strong>Salah</strong> untuk setiap pernyataan. Satu nomor dianggap benar jika ketiga pernyataan dijawab tepat.</p>
+        </div>
+        <div id="questions-B" class="space-y-5"></div>
+      </section>
+
+      <!-- Section C -->
+      <section id="section-C" class="hidden space-y-5">
+        <div class="bg-violet-50 border border-violet-200 rounded-xl p-4">
+          <h2 class="text-base sm:text-lg font-bold text-violet-900">C. MULTIPLE CHOICE MULTIPLE ANSWER (Nomor 31–40)</h2>
+          <p class="text-xs sm:text-sm text-violet-700">Jawaban benar lebih dari satu. Centang <strong>semua</strong> pilihan yang benar.</p>
+        </div>
+        <div id="questions-C" class="space-y-5"></div>
+      </section>
+
+      <!-- Bottom Action Buttons -->
+      <div class="pt-4 pb-10 flex flex-wrap items-center justify-between gap-3 border-t border-slate-200">
+        <button type="button" id="btn-prev-section" class="hidden px-5 py-2.5 rounded-xl bg-white border border-slate-300 text-slate-700 font-semibold text-sm hover:bg-slate-100 cursor-pointer">
+          &larr; Bagian Sebelumnya
+        </button>
+        <div class="ml-auto flex items-center gap-3">
+          <button type="button" id="btn-next-section" class="px-5 py-2.5 rounded-xl bg-indigo-600 text-white font-semibold text-sm hover:bg-indigo-700 cursor-pointer">
+            Bagian Berikutnya &rarr;
+          </button>
+          <button type="button" id="btn-submit-exam" class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-lg shadow-emerald-600/20 cursor-pointer">
+            Kumpulkan Jawaban (Submit)
+          </button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- ==================== ANTI-CHEAT ALARM MODAL ==================== -->
+  <div id="cheat-modal" class="hidden fixed inset-0 z-50 alarm-overlay flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 sm:p-8 text-center shadow-2xl border-4 border-red-600">
+      <div class="w-16 h-16 mx-auto rounded-full bg-red-100 text-red-600 flex items-center justify-center mb-4">
+        <svg class="w-10 h-10" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
+        </svg>
+      </div>
+      <h2 class="text-xl sm:text-2xl font-extrabold text-red-600">PERINGATAN KECURANGAN!</h2>
+      <p class="mt-2 text-slate-700 font-medium text-sm sm:text-base">
+        Anda terdeteksi meninggalkan halaman ujian! Aktivitas ini telah dicatat oleh sistem.
+      </p>
+      <p class="mt-3 text-sm font-bold text-red-700 bg-red-50 rounded-lg py-2 px-3 inline-block">
+        Pelanggaran ke-<span id="modal-violation-count">0</span> / 3
+      </p>
+      <button type="button" id="btn-dismiss-alarm"
+        class="mt-6 w-full bg-red-600 hover:bg-red-700 text-white font-bold py-3 px-6 rounded-xl shadow-lg transition cursor-pointer">
+        Kembali ke Ujian (Matikan Alarm)
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== BLOCKED SCREEN (PELANGGARAN > 3) ==================== -->
+  <div id="blocked-screen" class="hidden fixed inset-0 z-50 bg-red-950/95 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 sm:p-8 text-center shadow-2xl border-4 border-red-600">
+      <div class="w-16 h-16 mx-auto rounded-full bg-red-100 text-red-600 flex items-center justify-center mb-4">
+        <svg class="w-10 h-10" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636" />
+        </svg>
+      </div>
+      <h2 class="text-2xl font-extrabold text-red-600">UJIAN DIBLOKIR</h2>
+      <p class="mt-2 text-slate-700 font-semibold text-sm sm:text-base">
+        Anda telah melebihi batas maksimal 3 kali pelanggaran.
+      </p>
+      <p id="blocked-student-info" class="mt-3 text-xs sm:text-sm text-slate-600 bg-slate-100 rounded-xl p-3"></p>
+      <p class="mt-3 text-xs text-red-700 font-medium">
+        Hasil sementara Anda telah otomatis disimpan ke database dengan status <strong>DIBLOKIR (Pelanggaran &gt; 3x)</strong>. Anda tidak dapat melanjutkan pengerjaan lagi.
+      </p>
+      <button type="button" id="btn-blocked-home"
+        class="mt-6 w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-3 px-6 rounded-xl transition cursor-pointer">
+        Kembali ke Halaman Awal
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== TEACHER PIN MODAL ==================== -->
+  <div id="teacher-pin-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-slate-200">
+      <h3 class="text-lg font-bold text-slate-900">Akses Panel Guru</h3>
+      <p class="text-xs text-slate-500 mt-1">Masukkan PIN untuk membuka rekap nilai dan ekspor Excel. (Default: <code>1234</code>)</p>
+      <form id="teacher-pin-form" class="mt-4 space-y-3">
+        <input type="password" id="teacher-pin-input" placeholder="Masukkan PIN" required
+          class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        <p id="teacher-pin-error" class="hidden text-xs font-semibold text-red-600">PIN salah! Silakan coba lagi.</p>
+        <div class="flex justify-end gap-2 pt-1">
+          <button type="button" id="btn-cancel-pin" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 text-sm font-semibold hover:bg-slate-100 cursor-pointer">Batal</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold cursor-pointer">Masuk</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== TEACHER PANEL SCREEN ==================== -->
+  <div id="teacher-panel" class="hidden min-h-screen bg-slate-50 p-4 sm:p-6">
+    <div class="max-w-6xl mx-auto space-y-5">
+      <!-- Header Panel -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Panel Guru &bull; Rekap Nilai Informatika Kelas VII</h2>
+          <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Data tersimpan otomatis tanpa duplikasi (kunci unik: Nama + Kelas + No. Absen).</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" id="btn-export-xlsx"
+            class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow cursor-pointer">
+            <span>Unduh File Excel (.xlsx)</span>
+          </button>
+          <button type="button" id="btn-close-teacher-panel"
+            class="px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 text-sm font-semibold cursor-pointer">
+            Tutup Panel
+          </button>
+        </div>
+      </div>
+
+      <!-- Tab Kelas -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div id="teacher-class-tabs" class="flex flex-wrap gap-1.5"></div>
+          <div class="flex items-center gap-2">
+            <button type="button" id="btn-reset-class"
+              class="px-3 py-1.5 rounded-lg bg-amber-50 border border-amber-300 text-amber-800 text-xs font-bold hover:bg-amber-100 cursor-pointer">
+              Hapus Kelas Ini
+            </button>
+            <button type="button" id="btn-reset-all"
+              class="px-3 py-1.5 rounded-lg bg-red-50 border border-red-300 text-red-700 text-xs font-bold hover:bg-red-100 cursor-pointer">
+              Reset Semua Data
+            </button>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="bg-slate-100 text-slate-700">
+                <th class="border border-slate-200 p-2.5 text-left">Waktu Submit</th>
+                <th class="border border-slate-200 p-2.5 text-left">Nama</th>
+                <th class="border border-slate-200 p-2.5 text-center">Kelas</th>
+                <th class="border border-slate-200 p-2.5 text-center">No. Absen</th>
+                <th class="border border-slate-200 p-2.5 text-center">Benar</th>
+                <th class="border border-slate-200 p-2.5 text-center">Salah</th>
+                <th class="border border-slate-200 p-2.5 text-center">Nilai (%)</th>
+                <th class="border border-slate-200 p-2.5 text-center">Pelanggaran</th>
+                <th class="border border-slate-200 p-2.5 text-center">Status</th>
+              </tr>
+            </thead>
+            <tbody id="teacher-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Integrasi Google Apps Script (Opsional) -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-base font-bold text-slate-900">Integrasi Google Sheets Real-Time (Opsional)</h3>
+            <p class="text-xs text-slate-500">Masukkan URL Web App Google Apps Script jika ingin menarik data dari banyak HP/laptop siswa ke satu Google Sheets.</p>
+          </div>
+          <button type="button" id="btn-copy-gas"
+            class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold cursor-pointer">
+            Salin Kode Google Apps Script
+          </button>
+        </div>
+        <div class="flex flex-col sm:flex-row gap-2">
+          <input type="url" id="gas-url-input" placeholder="https://script.google.com/macros/s/.../exec"
+            class="flex-1 rounded-xl border border-slate-300 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <button type="button" id="btn-save-gas-url"
+            class="px-5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold cursor-pointer">
+            Simpan URL
+          </button>
+        </div>
+        <p id="gas-feedback" class="hidden text-xs font-semibold text-emerald-700"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== SUBMIT CONFIRM MODAL ==================== -->
+  <div id="submit-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
+      <h3 class="text-lg font-bold text-slate-900">Konfirmasi Pengumpulan Ujian</h3>
+      <p id="submit-modal-desc" class="mt-2 text-sm text-slate-600"></p>
+      <div class="mt-6 flex items-center justify-end gap-3">
+        <button type="button" id="btn-cancel-submit" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 font-semibold text-sm hover:bg-slate-100 cursor-pointer">
+          Periksa Lagi
+        </button>
+        <button type="button" id="btn-confirm-submit" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm cursor-pointer">
+          Ya, Kumpulkan Sekarang
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== RESULT SCREEN ==================== -->
+  <div id="result-screen" class="hidden min-h-screen flex items-center justify-center p-4 sm:p-6">
+    <div class="w-full max-w-2xl bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden">
+      <div class="bg-gradient-to-r from-indigo-600 to-blue-600 p-6 sm:p-8 text-white text-center">
+        <p class="text-xs font-semibold uppercase tracking-widest text-indigo-100">Hasil Ujian Online</p>
+        <h2 class="text-2xl sm:text-3xl font-extrabold mt-1">Informatika Kelas VII</h2>
+        <p id="result-student-summary" class="mt-2 text-sm text-indigo-100 font-medium"></p>
+      </div>
+
+      <div class="p-6 sm:p-8 space-y-6">
+        <!-- Big Score Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-center">
+          <div class="rounded-2xl bg-emerald-50 border border-emerald-200 p-5">
+            <p class="text-xs font-bold uppercase tracking-wide text-emerald-700">Soal Benar</p>
+            <p id="result-correct" class="text-4xl font-extrabold text-emerald-600 mt-1">0</p>
+            <p class="text-xs text-emerald-700 mt-1">dari 40 soal</p>
+          </div>
+          <div class="rounded-2xl bg-red-50 border border-red-200 p-5">
+            <p class="text-xs font-bold uppercase tracking-wide text-red-700">Soal Salah</p>
+            <p id="result-wrong" class="text-4xl font-extrabold text-red-600 mt-1">0</p>
+            <p class="text-xs text-red-700 mt-1">termasuk kosong</p>
+          </div>
+          <div class="rounded-2xl bg-indigo-50 border border-indigo-200 p-5">
+            <p class="text-xs font-bold uppercase tracking-wide text-indigo-700">Persentase Nilai</p>
+            <p id="result-percent" class="text-4xl font-extrabold text-indigo-600 mt-1">0%</p>
+            <p id="result-grade" class="text-xs font-bold text-indigo-700 mt-1">-</p>
+          </div>
+        </div>
+
+        <!-- Additional Info -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+          <div class="rounded-xl bg-slate-100 p-4 flex items-center justify-between">
+            <span class="text-slate-600 font-medium">Sisa Waktu</span>
+            <span id="result-time-left" class="font-bold font-mono text-slate-900">00:00</span>
+          </div>
+          <div class="rounded-xl bg-slate-100 p-4 flex items-center justify-between">
+            <span class="text-slate-600 font-medium">Pelanggaran Anti-Cheat</span>
+            <span id="result-violations" class="font-bold text-slate-900">0 kali</span>
+          </div>
+        </div>
+
+        <button type="button" id="btn-restart"
+          class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3.5 px-6 rounded-xl shadow-lg transition cursor-pointer">
+          Ulangi Ujian
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =====================================================================
+       DATA TABEL HTML
+    ===================================================================== */
+    const tables = {
+      koperasi: `
+        <div class="overflow-x-auto my-3">
+          <table class="table-excel">
+            <thead>
+              <tr><th></th><th>A</th><th>B</th><th>C</th></tr>
+            </thead>
+            <tbody>
+              <tr><td class="row-header">1</td><td><strong>Barang</strong></td><td><strong>Stok</strong></td><td><strong>Harga</strong></td></tr>
+              <tr><td class="row-header">2</td><td>Pulpen</td><td>40</td><td>3000</td></tr>
+              <tr><td class="row-header">3</td><td>Buku</td><td>25</td><td>5000</td></tr>
+              <tr><td class="row-header">4</td><td>Penghapus</td><td>32</td><td>2000</td></tr>
+              <tr><td class="row-header">5</td><td>Penggaris</td><td>18</td><td>4000</td></tr>
+            </tbody>
+          </table>
+        </div>`,
+      kas: `
+        <div class="overflow-x-auto my-3">
+          <table class="table-excel">
+            <thead>
+              <tr><th></th><th>A</th><th>B</th><th>C</th></tr>
+            </thead>
+            <tbody>
+              <tr><td class="row-header">1</td><td><strong>Hari</strong></td><td><strong>Kelas</strong></td><td><strong>Kas</strong></td></tr>
+              <tr><td class="row-header">2</td><td>Senin</td><td>7A</td><td>15000</td></tr>
+              <tr><td class="row-header">3</td><td>Senin</td><td>7B</td><td>12000</td></tr>
+              <tr><td class="row-header">4</td><td>Selasa</td><td>7A</td><td>18000</td></tr>
+              <tr><td class="row-header">5</td><td>Selasa</td><td>7C</td><td>10000</td></tr>
+              <tr><td class="row-header">6</td><td>Rabu</td><td>7B</td><td>14000</td></tr>
+            </tbody>
+          </table>
+        </div>`,
+      lari: `
+        <div class="overflow-x-auto my-3">
+          <table class="table-excel">
+            <thead>
+              <tr><th></th><th>A</th><th>B</th></tr>
+            </thead>
+            <tbody>
+              <tr><td class="row-header">1</td><td><strong>Nama</strong></td><td><strong>Waktu (detik)</strong></td></tr>
+              <tr><td class="row-header">2</td><td>Lala</td><td>14</td></tr>
+              <tr><td class="row-header">3</td><td>Made</td><td>11</td></tr>
+              <tr><td class="row-header">4</td><td>Nino</td><td>16</td></tr>
+              <tr><td class="row-header">5</td><td>Oka</td><td>12</td></tr>
+              <tr><td class="row-header">6</td><td>Putu</td><td>17</td></tr>
+            </tbody>
+          </table>
+        </div>`,
+      ekskul: `
+        <div class="overflow-x-auto my-3">
+          <table class="table-excel">
+            <thead>
+              <tr><th></th><th>A</th><th>B</th><th>C</th><th>D</th><th>E</th></tr>
+            </thead>
+            <tbody>
+              <tr><td class="row-header">1</td><td><strong>Nama</strong></td><td>Sari</td><td>Tegar</td><td>Umar</td><td>Vivi</td></tr>
+              <tr><td class="row-header">2</td><td><strong>Ekskul</strong></td><td>Tari</td><td>Robotik</td><td>Pramuka</td><td>PMR</td></tr>
+              <tr><td class="row-header">3</td><td><strong>Kelas</strong></td><td>7B</td><td>7A</td><td>7C</td><td>7A</td></tr>
+            </tbody>
+          </table>
+        </div>`,
+      bazar: `
+        <div class="overflow-x-auto my-3">
+          <table class="table-excel">
+            <thead>
+              <tr><th></th><th>A</th><th>B</th><th>C</th></tr>
+            </thead>
+            <tbody>
+              <tr><td class="row-header">1</td><td><strong>Siswa</strong></td><td><strong>Produk</strong></td><td><strong>Botol</strong></td></tr>
+              <tr><td class="row-header">2</td><td>Wira</td><td>Jus</td><td>9</td></tr>
+              <tr><td class="row-header">3</td><td>Xena</td><td>Susu</td><td>14</td></tr>
+              <tr><td class="row-header">4</td><td>Yoga</td><td>Jus</td><td>16</td></tr>
+              <tr><td class="row-header">5</td><td>Zaki</td><td>Teh</td><td>11</td></tr>
+              <tr><td class="row-header">6</td><td>Ayu</td><td>Jus</td><td>7</td></tr>
+              <tr><td class="row-header">7</td><td>Bayu</td><td>Susu</td><td>12</td></tr>
+            </tbody>
+          </table>
+        </div>`,
+      donasi: `
+        <div class="overflow-x-auto my-3">
+          <table class="table-excel">
+            <thead>
+              <tr><th></th><th>A</th><th>B</th><th>C</th></tr>
+            </thead>
+            <tbody>
+              <tr><td class="row-header">1</td><td><strong>Kelas</strong></td><td><strong>Donatur</strong></td><td><strong>Uang</strong></td></tr>
+              <tr><td class="row-header">2</td><td>7A</td><td>12</td><td>48000</td></tr>
+              <tr><td class="row-header">3</td><td>7B</td><td>9</td><td>30000</td></tr>
+              <tr><td class="row-header">4</td><td>7C</td><td>11</td><td>41000</td></tr>
+              <tr><td class="row-header">5</td><td>7B</td><td>7</td><td>25000</td></tr>
+              <tr><td class="row-header">6</td><td>7A</td><td>10</td><td>35000</td></tr>
+            </tbody>
+          </table>
+        </div>`,
+      pemeriksaan: `
+        <div class="overflow-x-auto my-3">
+          <table class="table-excel">
+            <thead>
+              <tr><th></th><th>A</th><th>B</th><th>C</th><th>D</th></tr>
+            </thead>
+            <tbody>
+              <tr><td class="row-header">1</td><td><strong>Nama</strong></td><td><strong>Alergi</strong></td><td><strong>Suhu (°C)</strong></td><td><strong>Kunjungan</strong></td></tr>
+              <tr><td class="row-header">2</td><td>Caca</td><td>Debu</td><td>36</td><td>2</td></tr>
+              <tr><td class="row-header">3</td><td>Danu</td><td>Udang</td><td>36,8</td><td>1</td></tr>
+              <tr><td class="row-header">4</td><td>Euis</td><td>Tidak ada</td><td>37,1</td><td>0</td></tr>
+            </tbody>
+          </table>
+        </div>`,
+      pinjaman: `
+        <div class="overflow-x-auto my-3">
+          <table class="table-excel">
+            <thead>
+              <tr><th></th><th>A</th><th>B</th></tr>
+            </thead>
+            <tbody>
+              <tr><td class="row-header">1</td><td><strong>Nama</strong></td><td><strong>Pinjaman</strong></td></tr>
+              <tr><td class="row-header">2</td><td>Fajar</td><td>Bola 2</td></tr>
+              <tr><td class="row-header">3</td><td>Gita</td><td>Raket empat</td></tr>
+            </tbody>
+          </table>
+        </div>`,
+      regu: `
+        <div class="overflow-x-auto my-3">
+          <table class="table-excel">
+            <thead>
+              <tr><th></th><th>A</th><th>B</th></tr>
+            </thead>
+            <tbody>
+              <tr><td class="row-header">1</td><td><strong>Regu</strong></td><td><strong>Poin</strong></td></tr>
+              <tr><td class="row-header">2</td><td>Regu Elang</td><td>15</td></tr>
+              <tr><td class="row-header">3</td><td>Regu Rusa</td><td>10</td></tr>
+              <tr><td class="row-header">4</td><td>Regu Elang</td><td>izin</td></tr>
+              <tr><td class="row-header">5</td><td>Regu Kancil</td><td>20</td></tr>
+            </tbody>
+          </table>
+        </div>`
+    };
+
+    /* =====================================================================
+       DATA 40 SOAL LENGKAP
+    ===================================================================== */
+    const questionsA = [
+      { id: 1, text: 'Petugas UKS mencatat empat hal tentang siswa. Manakah yang termasuk data kuantitatif kontinu?', options: ['Banyak siswa yang datang ke UKS', 'Golongan darah setiap siswa', 'Lingkar kepala setiap siswa (cm)', 'Nomor urut antrean setiap siswa'], answer: 2 },
+      { id: 2, text: 'Perhatikan kartu data atlet. Kelompok isian mana yang seluruhnya merupakan data kuantitatif diskrit?', extra: `<div class="my-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-sm"><p class="font-bold text-slate-700 mb-1">KARTU ATLET</p><div class="grid grid-cols-1 sm:grid-cols-2 gap-1 text-slate-600"><span>• Nomor punggung: 17</span><span>• Tinggi lompatan: 1,35 m</span><span>• Berat badan: 42,5 kg</span><span>• Waktu lari 60 m: 9,8 detik</span><span>• Banyak medali: 4</span><span>• Banyak saudara: 2</span></div></div>`, options: ['Banyak medali dan banyak saudara', 'Tinggi lompatan dan banyak medali', 'Berat badan dan waktu lari', 'Nomor punggung dan banyak saudara'], answer: 0 },
+      { id: 3, text: 'Perhatikan tabel koperasi. Pernyataan alamat sel yang tepat adalah...', extra: tables.koperasi, options: ['Sel B4 berisi 25, yaitu stok Buku', 'Sel A3 berisi Penghapus, pada baris ketiga', 'Sel C2 berisi 40, yaitu stok Pulpen', 'Sel C3 berisi 5000, yaitu harga Buku'], answer: 3 },
+      { id: 4, text: 'Bendahara ingin mengetahui total seluruh uang kas pada tabel. Rumus yang tepat adalah...', extra: tables.kas, options: ['=COUNT(C2:C6)', '=SUM(C2:C6)', '=SUM(C1:C5)', '=SUM(B2:B6)'], answer: 1 },
+      { id: 5, text: 'Dengan tabel Kas Kelas pada soal sebelumnya, hasil rumus <code>=SUMIF(B2:B6, "7A", C2:C6)</code> adalah...', extra: tables.kas, options: ['26000', '2', '33000', '30000'], answer: 2 },
+      { id: 6, text: 'Pada lomba lari, pelari tercepat memiliki waktu paling singkat. Rumus yang menampilkan waktu pelari tercepat adalah...', extra: tables.lari, options: ['=MAX(B2:B6)', '=MEDIAN(B2:B6)', '=MIN(B1:B5)', '=MIN(B2:B6)'], answer: 3 },
+      { id: 7, text: 'Manakah yang sudah merupakan informasi, bukan sekadar data?', options: ['Daftar angka: 45, 52, 38, 60', 'Peminjaman buku bulan ini naik dibanding bulan lalu', 'Judul buku: Laskar Pelangi', 'Tanggal pinjam: 3 Maret'], answer: 1 },
+      { id: 8, text: 'Rani ingin mencari berkas PDF tentang hidroponik hanya dari situs pemerintah. Penulisan pencarian yang tepat adalah...', options: ['hidroponik filetype:pdf site:go.id', 'hidroponik filetype:go.id site:pdf', '"hidroponik pdf" site:sch.id', 'hidroponik -pdf site:go.id'], answer: 0 },
+      { id: 9, text: 'Siswa mendengar siaran berita pukul 07.00 lewat radio. Radio termasuk jenis media pers...', options: ['daring, karena beritanya dapat diterima dari jarak jauh', 'cetak, karena naskah beritanya ditulis lebih dulu', 'elektronik, karena beritanya disiarkan untuk didengar', 'media sosial, karena pendengar bisa memberi tanggapan'], answer: 2 },
+      { id: 10, text: 'Manakah kalimat yang merupakan opini?', options: ['Taman kota yang baru itu dibuka pada 5 Januari', 'Luas taman kota yang baru itu dua hektare', 'Taman kota yang baru itu memiliki 30 bangku', 'Taman kota yang baru itu paling nyaman untuk belajar'], answer: 3 },
+      { id: 11, text: 'Tabel berikut akan diubah menjadi tabel vertikal yang dimulai dari A1 dengan urutan judul Nama, Ekskul, Kelas. Data yang akan berada di sel B4 adalah...', extra: tables.ekskul, options: ['Robotik', 'Pramuka', '7C', 'Umar'], answer: 1 },
+      { id: 12, text: 'Panitia ingin tahu berapa banyak siswa yang menjual lebih dari 10 botol. Rumus yang tepat adalah...', extra: tables.bazar, options: ['=COUNTIF(C2:C7,">10")', '=SUMIF(C2:C7,">10")', '=COUNT(C2:C7)', '=COUNTIF(B2:B7,">10")'], answer: 0 },
+      { id: 13, text: 'Nilai enam siswa: 72, 88, 64, 90, 76, 84. Nilai median data tersebut adalah...', options: ['77', '79', '80', '76'], answer: 2 },
+      { id: 14, text: 'Perhatikan alur kegiatan klub lingkungan. Urutan jenis hasil pada tahap 1, 2, dan 3 adalah...', extra: `<div class="my-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-700 space-y-1"><p>1) Menimbang sampah: 3 kg, 5 kg, 4 kg</p><p>2) Menyimpulkan: plastik menyumbang porsi terbesar</p><p>3) Membuat poster digital lalu mengunggahnya</p></div>`, options: ['informasi &rarr; data &rarr; konten', 'data &rarr; konten &rarr; informasi', 'konten &rarr; data &rarr; informasi', 'data &rarr; informasi &rarr; konten'], answer: 3 },
+      { id: 15, text: 'Dimas mengetik <em>penyu</em> dan hasilnya terlalu umum. Ia membutuhkan penyebab berkurangnya penyu hijau di Indonesia. Kata kunci paling efektif adalah...', options: ['tolong jelaskan semua hal tentang penyu yang ada', 'penyebab penurunan populasi penyu hijau Indonesia', 'penyu hijau lucu di laut Indonesia yang indah', 'hewan laut Indonesia yang jumlahnya berkurang'], answer: 1 },
+      { id: 16, text: 'Ketua kelas menulis laporan: "Rata-rata nomor sepatu dan rata-rata kode pos siswa 7A sudah dihitung." Penilaian yang paling tepat adalah...', options: ['Kode pos hanyalah label wilayah, sehingga rata-ratanya tidak bermakna', 'Keduanya tepat dirata-ratakan karena sama-sama ditulis dengan angka', 'Keduanya termasuk data kontinu karena hasil rata-ratanya bisa desimal', 'Kode pos adalah data diskrit karena ditulis sebagai bilangan bulat'], answer: 0 },
+      { id: 17, text: 'Sekolah ingin satu rumus untuk menghitung total uang donasi dari kelas 7B. Tabel akan tetap memuat baris 2 sampai 6. Rancangan rumus yang benar adalah...', extra: tables.donasi, options: ['=SUMIF(C2:C6, "7B", A2:A6)', '=COUNTIF(A2:C6,"7B")', '=SUMIF(A2:A6,"7B", C2:C6)', '=SUMIF(A2:A6,"7B", B2:B6)'], answer: 2 },
+      { id: 18, text: 'Uang saku lima siswa (rupiah): 8000, 9000, 10000, 11000, 62000. Wali kelas ingin satu angka yang mewakili uang saku siswa pada umumnya. Keputusan terbaik adalah...', options: ['Rata-rata 20000, karena seluruh nilai ikut diperhitungkan', 'Maksimum 62000, karena menunjukkan kemampuan tertinggi', 'Minimum 8000, karena semua siswa setidaknya punya sejumlah itu', 'Median 10000, karena tidak terseret satu nilai ekstrem'], answer: 3 },
+      { id: 19, text: 'Sebuah unggahan menyimpulkan "Seluruh siswa SMP Harapan menyukai bulu tangkis", padahal survei hanya dilakukan pada 15 anggota ekskul bulu tangkis. Penilaian paling tepat adalah...', options: ['Kesimpulan kuat karena diperoleh dari survei berupa angka', 'Kesimpulan lemah karena responden tidak mewakili seluruh siswa', 'Kesimpulan lemah hanya karena disampaikan lewat unggahan', 'Kesimpulan kuat karena semua responden menjawab sama'], answer: 1 },
+      { id: 20, text: 'Perhatikan pesan berantai berikut. Tindakan yang paling bertanggung jawab adalah...', extra: `<div class="my-3 p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-sm text-amber-900"><p class="font-bold text-xs uppercase mb-1">Pesan diteruskan berkali-kali</p><p>PENTING!! Dinas Pendidikan: mulai 2 Februari semua SMP libur sebulan. Sebarkan sebelum dihapus!</p></div>`, options: ['Meneruskan pesan dengan tambahan tulisan "belum tentu benar"', 'Mempercayainya karena mencantumkan nama dinas dan tanggal', 'Menahan pesan lalu memeriksa pengumuman resmi dan situs cek fakta', 'Menghapusnya karena semua pesan berantai pasti berisi kebohongan'], answer: 2 }
+    ];
+
+    const questionsB = [
+      { id: 21, text: 'Perhatikan tabel data koperasi berikut. Tentukan Benar atau Salah untuk setiap pernyataan.', extra: tables.koperasi, statements: [
+        { text: 'Kolom B memuat data stok barang', answer: true },
+        { text: 'Sel B5 berisi harga Penggaris', answer: false },
+        { text: 'Baris 4 memuat seluruh data Penghapus', answer: true }
+      ]},
+      { id: 22, text: 'Tentukan Benar atau Salah berdasarkan tabel Kas Kelas berikut.', extra: tables.kas, statements: [
+        { text: '=COUNTIF(A2:A6, "Selasa") menghasilkan 28000', answer: false },
+        { text: '=COUNT(B2:B6) menghasilkan 5', answer: false },
+        { text: '=COUNTIF(B2:B6, "7B") menghasilkan 2', answer: true }
+      ]},
+      { id: 23, text: 'Tinggi tanaman (cm): 12, 18, 15, 21, 14. Tentukan Benar atau Salah.', statements: [
+        { text: 'Nilai AVERAGE data tersebut adalah 15', answer: false },
+        { text: 'Nilai MEDIAN data tersebut adalah 15', answer: true },
+        { text: 'Nilai MAX dikurangi nilai MIN adalah 9', answer: true }
+      ]},
+      { id: 24, text: 'Tentukan Benar atau Salah pernyataan tentang data, informasi, dan konten.', statements: [
+        { text: 'Konten harus selalu berbentuk video atau gambar', answer: false },
+        { text: 'Tulisan "36,5" tanpa keterangan masih berupa data', answer: true },
+        { text: 'Podcast tentang cara menabung termasuk konten digital', answer: true }
+      ]},
+      { id: 25, text: 'Tentukan Benar atau Salah pernyataan tentang mesin pencari.', statements: [
+        { text: 'Hasil bersponsor ditempatkan murni karena paling benar', answer: false },
+        { text: 'Crawler berpindah antarhalaman dengan mengikuti tautan', answer: true },
+        { text: 'Chrome dan Bing sama-sama mesin pencari', answer: false }
+      ]},
+      { id: 26, text: 'Analisislah tabel hasil pemeriksaan berikut.', extra: tables.pemeriksaan, statements: [
+        { text: 'Kolom Kunjungan berisi data diskrit', answer: true },
+        { text: 'Kolom Alergi berisi data kualitatif', answer: true },
+        { text: 'Kolom Suhu berisi data diskrit karena ada nilai 36', answer: false }
+      ]},
+      { id: 27, text: 'Data kehadiran latihan paduan suara: Senin 24 dari 30 anggota; Rabu 27 dari 30 anggota.', statements: [
+        { text: 'Kehadiran Rabu lebih tinggi 3% daripada Senin', answer: false },
+        { text: 'Data ini cukup untuk menyimpulkan penyebab anggota absen', answer: false },
+        { text: 'Persentase hadir hari Senin adalah 80%', answer: true }
+      ]},
+      { id: 28, text: 'Cermati potongan berita daring berikut.', extra: `<div class="my-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-sm italic text-slate-700"><span class="not-italic font-bold block text-slate-800 mb-1">portalwarga (contoh fiktif)</span>"Sebanyak 320 bibit mangrove ditanam warga pada Sabtu, kata Ketua RW, Pak Arif. Ini kegiatan paling mengharukan tahun ini."</div>`, statements: [
+        { text: '"320 bibit ditanam pada Sabtu" dapat diperiksa sebagai fakta', answer: true },
+        { text: '"Kegiatan paling mengharukan tahun ini" adalah fakta', answer: false },
+        { text: 'Nama narasumber membantu pembaca memeriksa kebenaran berita', answer: true }
+      ]},
+      { id: 29, text: 'Seorang siswa merancang tabel berikut untuk mencatat peminjaman alat. Nilailah pendapat tentang rancangan tersebut.', extra: tables.pinjaman, statements: [
+        { text: 'Menukar tabel menjadi horizontal akan membetulkan isi sel B2 dan B3', answer: false },
+        { text: 'Sel B2 sebaiknya dipisah agar nama alat dan jumlahnya dapat diolah', answer: true },
+        { text: 'Menambah kolom Tanggal membantu membedakan waktu peminjaman', answer: true }
+      ]},
+      { id: 30, text: 'Hana menemukan dua sumber tentang manfaat tidur. Nilailah simpulan berikut.', extra: `<div class="my-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-700 space-y-1"><p>1. RAHASIA tidur 2 jam tapi tetap segar! (tanpa nama penulis dan tanggal)</p><p>2. Kebutuhan tidur remaja (ditulis dokter, bertanggal 2026, mencantumkan rujukan)</p></div>`, statements: [
+        { text: 'Sumber 2 lebih layak dirujuk karena penulis, tanggal, dan rujukannya jelas', answer: true },
+        { text: 'Sumber 1 pasti benar karena berada di peringkat pertama', answer: false },
+        { text: 'Membandingkan dengan sumber tepercaya lain tetap diperlukan', answer: true }
+      ]}
+    ];
+
+    const questionsC = [
+      { id: 31, text: 'Manakah yang termasuk data kualitatif?', options: ['Merek sepeda milik siswa', 'Panjang lintasan sepeda', 'Banyak rasa es krim terjual', 'Rasa es krim yang dipilih'], answers: [0, 3] },
+      { id: 32, text: 'Manakah pernyataan yang benar tentang tabel di Excel?', options: ['Judul tabel horizontal berada di baris teratas', 'Baris tersusun ke samping dan ditandai huruf', 'Kolom tersusun ke bawah dan ditandai huruf', 'Alamat D7 berarti kolom D dan baris 7'], answers: [0, 2, 3] },
+      { id: 33, text: 'Skor kuis: 6, 9, 7, 10, 8 berada di sel A1 sampai A5. Rumus mana yang menghasilkan 8?', options: ['=AVERAGE(A1:A5)', '=MIN(A1:A5)', '=MEDIAN(A1:A5)', '=MAX(A1:A5)'], answers: [0, 2] },
+      { id: 34, text: 'Manakah pasangan proses mesin pencari dan kegiatannya yang tepat?', options: ['Indexing: hasil diurutkan saat pengguna mencari', 'Crawling: bot menjelajahi halaman lewat tautan', 'Ranking: hasil diurutkan menurut relevansi', 'Indexing: isi halaman dikelompokkan dan disimpan'], answers: [1, 2, 3] },
+      { id: 35, text: 'Manakah yang termasuk pihak dalam ekosistem pers beserta tugas yang tepat?', options: ['Pembaca dapat memberi tanggapan atau koreksi', 'Narasumber memberi keterangan kepada wartawan', 'Editor memeriksa berita sebelum diterbitkan', 'Dewan Pers menulis seluruh berita setiap media'], answers: [0, 1, 2] },
+      { id: 36, text: 'Data panen (kg) pada sel B2:B5 adalah 20, 26, 22, 24. Kemudian nilai 26 diubah menjadi 46. Manakah yang benar?', options: ['Nilai MAX bertambah 20', 'Nilai MIN ikut naik', 'Nilai MEDIAN tetap 23', 'Nilai AVERAGE naik sebesar 5'], answers: [0, 2, 3] },
+      { id: 37, text: 'Sinta ingin informasi tentang jaguar sebagai hewan dan tidak ingin hasil tentang mobil. Manakah pencarian yang membantu tujuan tersebut?', options: ['jaguar habitat hewan', 'jaguar -mobil', 'jaguar OR mobil', 'jaguar "mobil hewan"'], answers: [0, 1] },
+      { id: 38, text: 'Penelitian: "Apakah siswa yang lebih lama tidur mendapat nilai kuis lebih tinggi?" Rancangan pengumpulan data mana yang tepat digunakan?', options: ['Mencatat tanggal pengambilan untuk tiap data', 'Mencatat lama tidur tiap siswa dalam satuan jam', 'Mencatat nilai kuis siswa yang sama', 'Mencatat warna favorit sebagai ukuran lama tidur'], answers: [0, 1, 2] },
+      { id: 39, text: 'Seorang siswa memeriksa laporan tabel berikut. Manakah penilaian yang benar?', extra: tables.regu, options: ['=SUM(B2:B5) menghasilkan 45 dengan mengabaikan teks', '=COUNTIF(A2:A5,"Regu Elang") menghasilkan 2', '=COUNT(B2:B5) menghasilkan 3 karena "izin" bukan angka', '=COUNT(B2:B5) tepat untuk menghitung seluruh anggota'], answers: [0, 1, 2] },
+      { id: 40, text: 'Sebuah akun medsos mengunggah foto banjir dengan judul "Kota X tenggelam hari ini, sebarkan!". Langkah efektif untuk menguji kebenarannya?', options: ['Menghitung banyaknya suka sebagai bukti kebenaran', 'Memeriksa tanggal dan sumber pertama unggahan', 'Membandingkan dengan beberapa media pers tepercaya', 'Menelusuri asal foto lewat pencarian gambar'], answers: [1, 2, 3] }
+    ];
+
+    /* =====================================================================
+       STATE UJIAN & WEB AUDIO API (ALARM)
+    ===================================================================== */
+    let examActive = false;
+    let remainingSeconds = 60 * 60;
+    let timerInterval = null;
+    let violationCount = 0;
+    let currentSection = 'A';
+    let lastViolationTime = 0;
+
+    let audioCtx = null;
+    let alarmInterval = null;
+    let isAlarmPlaying = false;
+
+    const studentData = { name: '', className: '', absen: '' };
+
+    const CLASSES = ['7A', '7B', '7C', '7D', '7E', '7F', '7G', '7H', '7I', '7J'];
+    const STORAGE_KEY_RESULTS = 'informatika7_exam_results_v2';
+    const STORAGE_KEY_GAS_URL = 'informatika7_gas_url';
+    const TEACHER_PIN = '1234';
+    const MAX_VIOLATIONS = 3;
+    let activeTeacherTab = 'SEMUA';
+
+    function makeUniqueKey(name, className, absen) {
+      return `${String(name).trim().toLowerCase()}|${String(className).trim().toUpperCase()}|${parseInt(absen, 10)}`;
+    }
+
+    function loadResults() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_RESULTS);
+        const list = raw ? JSON.parse(raw) : [];
+        // Deduplikasi otomatis berdasarkan kunci unik
+        const map = new Map();
+        for (const item of list) {
+          const key = makeUniqueKey(item.name, item.className, item.absen);
+          if (!map.has(key)) map.set(key, item);
+        }
+        return Array.from(map.values());
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveResultRecord(record) {
+      const list = loadResults();
+      const key = makeUniqueKey(record.name, record.className, record.absen);
+      if (list.some((r) => makeUniqueKey(r.name, r.className, r.absen) === key)) {
+        return false; // Sudah tercatat, jangan dihitung 2 kali
+      }
+      list.push(record);
+      localStorage.setItem(STORAGE_KEY_RESULTS, JSON.stringify(list));
+      sendToGoogleSheets(record);
+      return true;
+    }
+
+    function sendToGoogleSheets(record) {
+      const gasUrl = (localStorage.getItem(STORAGE_KEY_GAS_URL) || '').trim();
+      if (!gasUrl) return;
+      try {
+        fetch(gasUrl, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(record)
+        }).catch(() => {});
+      } catch (e) {
+        console.warn('Gagal kirim ke Google Sheets:', e);
+      }
+    }
+
+    function calculateScore() {
+      let correctCount = 0;
+
+      for (const q of questionsA) {
+        const selected = document.querySelector(`input[name="q${q.id}"]:checked`);
+        if (selected && parseInt(selected.value, 10) === q.answer) {
+          correctCount++;
+        }
+      }
+
+      for (const q of questionsB) {
+        const allCorrect = q.statements.every((st, sIdx) => {
+          const selected = document.querySelector(`input[name="q${q.id}_${sIdx}"]:checked`);
+          if (!selected) return false;
+          return (selected.value === 'true') === st.answer;
+        });
+        if (allCorrect) correctCount++;
+      }
+
+      for (const q of questionsC) {
+        const checked = Array.from(document.querySelectorAll(`input[name="q${q.id}"]:checked`))
+          .map((el) => parseInt(el.value, 10))
+          .sort((a, b) => a - b);
+        const key = [...q.answers].sort((a, b) => a - b);
+        if (checked.length === key.length && checked.every((v, i) => v === key[i])) {
+          correctCount++;
+        }
+      }
+
+      const wrongCount = 40 - correctCount;
+      const percentage = Math.round((correctCount / 40) * 1000) / 10;
+      return { correctCount, wrongCount, percentage };
+    }
+
+    function initAudioContext() {
+      try {
+        if (!audioCtx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          audioCtx = new AudioContextClass();
+        }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+      } catch (e) {
+        console.warn('Web Audio API tidak tersedia:', e);
+      }
+    }
+
+    function playBeep(freq, duration) {
+      if (!audioCtx) return;
+      try {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.35, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (e) {
+        console.warn('Gagal memutar beep:', e);
+      }
+    }
+
+    function startAlarm() {
+      if (isAlarmPlaying) return;
+      initAudioContext();
+      isAlarmPlaying = true;
+      let toggle = false;
+      playBeep(880, 0.28);
+      alarmInterval = setInterval(() => {
+        if (!isAlarmPlaying) return;
+        toggle = !toggle;
+        playBeep(toggle ? 1100 : 750, 0.28);
+      }, 320);
+    }
+
+    function stopAlarm() {
+      isAlarmPlaying = false;
+      if (alarmInterval) {
+        clearInterval(alarmInterval);
+        alarmInterval = null;
+      }
+    }
+
+    function triggerViolation() {
+      if (!examActive) return;
+      const now = Date.now();
+      // Hindari double trigger dari blur + visibilitychange bersamaan
+      if (now - lastViolationTime < 1200) return;
+      lastViolationTime = now;
+
+      violationCount++;
+      document.getElementById('violation-count').textContent = violationCount;
+      document.getElementById('modal-violation-count').textContent = violationCount;
+
+      const badge = document.getElementById('violation-badge');
+      badge.classList.remove('bg-emerald-50', 'border-emerald-200', 'text-emerald-700');
+      badge.classList.add('bg-red-50', 'border-red-300', 'text-red-700');
+
+      if (violationCount > MAX_VIOLATIONS) {
+        blockExam();
+        return;
+      }
+
+      document.getElementById('cheat-modal').classList.remove('hidden');
+      startAlarm();
+    }
+
+    function blockExam() {
+      examActive = false;
+      stopAlarm();
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+
+      const { correctCount, wrongCount, percentage } = calculateScore();
+      const record = {
+        timestamp: new Date().toLocaleString('id-ID'),
+        name: studentData.name,
+        className: studentData.className,
+        absen: parseInt(studentData.absen, 10),
+        correct: correctCount,
+        wrong: wrongCount,
+        percentage,
+        violations: violationCount,
+        status: 'DIBLOKIR (Pelanggaran > 3x)'
+      };
+      saveResultRecord(record);
+
+      document.getElementById('cheat-modal').classList.add('hidden');
+      document.getElementById('exam-screen').classList.add('hidden');
+      document.getElementById('blocked-student-info').textContent =
+        `${studentData.name} • Kelas ${studentData.className} • No. Absen ${studentData.absen} | Total Pelanggaran: ${violationCount}`;
+      document.getElementById('blocked-screen').classList.remove('hidden');
+    }
+
+    // Event Anti-Kecurangan
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden && examActive) {
+        triggerViolation();
+      }
+    });
+
+    window.addEventListener('blur', () => {
+      if (examActive) {
+        triggerViolation();
+      }
+    });
+
+    document.getElementById('btn-dismiss-alarm').addEventListener('click', () => {
+      stopAlarm();
+      document.getElementById('cheat-modal').classList.add('hidden');
+    });
+
+    /* =====================================================================
+       RENDER SOAL
+    ===================================================================== */
+    const letters = ['A', 'B', 'C', 'D'];
+
+    function renderQuestions() {
+      // Bagian A
+      const containerA = document.getElementById('questions-A');
+      containerA.innerHTML = questionsA.map((q) => `
+        <article class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+          <div class="flex items-start gap-3">
+            <span class="shrink-0 w-8 h-8 rounded-lg bg-indigo-100 text-indigo-700 font-bold text-sm flex items-center justify-center">${q.id}</span>
+            <div class="flex-1 min-w-0">
+              <p class="text-sm sm:text-base font-medium text-slate-800 leading-relaxed">${q.text}</p>
+              ${q.extra || ''}
+              <div class="mt-4 space-y-2.5">
+                ${q.options.map((opt, idx) => `
+                  <label class="flex items-start gap-3 p-3 rounded-xl border border-slate-200 hover:bg-indigo-50/50 cursor-pointer transition">
+                    <input type="radio" name="q${q.id}" value="${idx}" class="mt-0.5 w-4 h-4 text-indigo-600 focus:ring-indigo-500" onchange="updateProgress()" />
+                    <span class="text-sm text-slate-700"><strong class="text-slate-900">${letters[idx]}.</strong> ${opt}</span>
+                  </label>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        </article>
+      `).join('');
+
+      // Bagian B
+      const containerB = document.getElementById('questions-B');
+      containerB.innerHTML = questionsB.map((q) => `
+        <article class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+          <div class="flex items-start gap-3">
+            <span class="shrink-0 w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 font-bold text-sm flex items-center justify-center">${q.id}</span>
+            <div class="flex-1 min-w-0">
+              <p class="text-sm sm:text-base font-medium text-slate-800 leading-relaxed">${q.text}</p>
+              ${q.extra || ''}
+              <div class="overflow-x-auto mt-4">
+                <table class="w-full border-collapse text-sm">
+                  <thead>
+                    <tr class="bg-slate-100 text-slate-700">
+                      <th class="border border-slate-200 p-2.5 text-left">Pernyataan</th>
+                      <th class="border border-slate-200 p-2.5 text-center w-20">Benar</th>
+                      <th class="border border-slate-200 p-2.5 text-center w-20">Salah</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${q.statements.map((st, sIdx) => `
+                      <tr class="hover:bg-slate-50">
+                        <td class="border border-slate-200 p-2.5 text-slate-700">${sIdx + 1}) ${st.text}</td>
+                        <td class="border border-slate-200 p-2.5 text-center">
+                          <input type="radio" name="q${q.id}_${sIdx}" value="true" class="w-4 h-4 text-emerald-600 focus:ring-emerald-500" onchange="updateProgress()" />
+                        </td>
+                        <td class="border border-slate-200 p-2.5 text-center">
+                          <input type="radio" name="q${q.id}_${sIdx}" value="false" class="w-4 h-4 text-red-600 focus:ring-red-500" onchange="updateProgress()" />
+                        </td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </article>
+      `).join('');
+
+      // Bagian C
+      const containerC = document.getElementById('questions-C');
+      containerC.innerHTML = questionsC.map((q) => `
+        <article class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+          <div class="flex items-start gap-3">
+            <span class="shrink-0 w-8 h-8 rounded-lg bg-violet-100 text-violet-700 font-bold text-sm flex items-center justify-center">${q.id}</span>
+            <div class="flex-1 min-w-0">
+              <p class="text-sm sm:text-base font-medium text-slate-800 leading-relaxed">${q.text}</p>
+              ${q.extra || ''}
+              <p class="text-xs font-semibold text-violet-600 mt-2">Pilih semua jawaban yang benar (lebih dari satu).</p>
+              <div class="mt-3 space-y-2.5">
+                ${q.options.map((opt, idx) => `
+                  <label class="flex items-start gap-3 p-3 rounded-xl border border-slate-200 hover:bg-violet-50/50 cursor-pointer transition">
+                    <input type="checkbox" name="q${q.id}" value="${idx}" class="mt-0.5 w-4 h-4 rounded text-violet-600 focus:ring-violet-500" onchange="updateProgress()" />
+                    <span class="text-sm text-slate-700"><strong class="text-slate-900">${letters[idx]}.</strong> ${opt}</span>
+                  </label>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function countAnsweredQuestions() {
+      let count = 0;
+      for (const q of questionsA) {
+        if (document.querySelector(`input[name="q${q.id}"]:checked`)) count++;
+      }
+      for (const q of questionsB) {
+        const allAnswered = q.statements.every((_, sIdx) =>
+          document.querySelector(`input[name="q${q.id}_${sIdx}"]:checked`)
+        );
+        if (allAnswered) count++;
+      }
+      for (const q of questionsC) {
+        if (document.querySelectorAll(`input[name="q${q.id}"]:checked`).length > 0) count++;
+      }
+      return count;
+    }
+
+    function updateProgress() {
+      const answered = countAnsweredQuestions();
+      document.getElementById('header-progress-text').textContent = `Terjawab: ${answered} / 40 soal`;
+      const pct = Math.round((answered / 40) * 100);
+      document.getElementById('progress-bar').style.width = `${pct}%`;
+    }
+
+    /* =====================================================================
+       NAVIGASI BAGIAN
+    ===================================================================== */
+    function switchSection(sec) {
+      currentSection = sec;
+      ['A', 'B', 'C'].forEach((s) => {
+        document.getElementById(`section-${s}`).classList.toggle('hidden', s !== sec);
+      });
+      document.querySelectorAll('.section-tab').forEach((btn) => {
+        const active = btn.dataset.section === sec;
+        btn.classList.toggle('bg-indigo-600', active);
+        btn.classList.toggle('text-white', active);
+        btn.classList.toggle('bg-slate-100', !active);
+        btn.classList.toggle('text-slate-700', !active);
+      });
+
+      document.getElementById('btn-prev-section').classList.toggle('hidden', sec === 'A');
+      document.getElementById('btn-next-section').classList.toggle('hidden', sec === 'C');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    document.querySelectorAll('.section-tab').forEach((btn) => {
+      btn.addEventListener('click', () => switchSection(btn.dataset.section));
+    });
+
+    document.getElementById('btn-prev-section').addEventListener('click', () => {
+      if (currentSection === 'B') switchSection('A');
+      else if (currentSection === 'C') switchSection('B');
+    });
+
+    document.getElementById('btn-next-section').addEventListener('click', () => {
+      if (currentSection === 'A') switchSection('B');
+      else if (currentSection === 'B') switchSection('C');
+    });
+
+    /* =====================================================================
+       TIMER
+    ===================================================================== */
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function startTimer() {
+      document.getElementById('timer-display').textContent = formatTime(remainingSeconds);
+      timerInterval = setInterval(() => {
+        remainingSeconds--;
+        document.getElementById('timer-display').textContent = formatTime(Math.max(0, remainingSeconds));
+
+        if (remainingSeconds <= 300) {
+          document.getElementById('timer-badge').classList.remove('bg-slate-900');
+          document.getElementById('timer-badge').classList.add('bg-red-600');
+        }
+
+        if (remainingSeconds <= 0) {
+          clearInterval(timerInterval);
+          submitExam();
+        }
+      }, 1000);
+    }
+
+    /* =====================================================================
+       MULAI UJIAN
+    ===================================================================== */
+    document.getElementById('start-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      studentData.name = document.getElementById('student-name').value.trim();
+      studentData.className = document.getElementById('student-class').value.trim();
+      studentData.absen = document.getElementById('student-absen').value.trim();
+      const durationMin = parseInt(document.getElementById('exam-duration').value, 10) || 60;
+      remainingSeconds = durationMin * 60;
+
+      // Validasi Anti-Duplikat
+      const dupBox = document.getElementById('duplicate-warning');
+      const key = makeUniqueKey(studentData.name, studentData.className, studentData.absen);
+      const existing = loadResults().find((r) => makeUniqueKey(r.name, r.className, r.absen) === key);
+      if (existing) {
+        dupBox.innerHTML = `Siswa <strong>${existing.name}</strong> (Kelas <strong>${existing.className}</strong>, No. Absen <strong>${existing.absen}</strong>) sudah pernah tercatat dengan status <strong>${existing.status}</strong> dan data tidak akan dihitung 2 kali. Hubungi Guru jika perlu reset di Panel Guru.`;
+        dupBox.classList.remove('hidden');
+        return;
+      }
+      dupBox.classList.add('hidden');
+
+      // Aktifkan AudioContext saat interaksi pertama
+      initAudioContext();
+
+      document.getElementById('header-student-info').textContent =
+        `${studentData.name} • Kelas ${studentData.className} (Absen ${studentData.absen})`;
+
+      renderQuestions();
+      updateProgress();
+      switchSection('A');
+
+      document.getElementById('start-screen').classList.add('hidden');
+      document.getElementById('exam-screen').classList.remove('hidden');
+
+      examActive = true;
+      startTimer();
+    });
+
+    /* =====================================================================
+       SUBMIT & PENILAIAN
+    ===================================================================== */
+    document.getElementById('btn-submit-exam').addEventListener('click', () => {
+      const answered = countAnsweredQuestions();
+      const unanswered = 40 - answered;
+      const desc = unanswered > 0
+        ? `Anda telah menjawab ${answered} dari 40 soal. Masih ada ${unanswered} soal yang belum lengkap/terjawab. Yakin ingin mengumpulkan sekarang?`
+        : 'Seluruh 40 soal telah terjawab. Yakin ingin mengumpulkan jawaban Anda sekarang?';
+      document.getElementById('submit-modal-desc').textContent = desc;
+      document.getElementById('submit-modal').classList.remove('hidden');
+    });
+
+    document.getElementById('btn-cancel-submit').addEventListener('click', () => {
+      document.getElementById('submit-modal').classList.add('hidden');
+    });
+
+    document.getElementById('btn-confirm-submit').addEventListener('click', () => {
+      document.getElementById('submit-modal').classList.add('hidden');
+      submitExam();
+    });
+
+    function submitExam() {
+      examActive = false;
+      stopAlarm();
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+
+      const { correctCount, wrongCount, percentage } = calculateScore();
+      let grade = 'Perlu Bimbingan';
+      if (percentage >= 90) grade = 'Sangat Baik (A)';
+      else if (percentage >= 80) grade = 'Baik (B)';
+      else if (percentage >= 70) grade = 'Cukup (C)';
+
+      saveResultRecord({
+        timestamp: new Date().toLocaleString('id-ID'),
+        name: studentData.name,
+        className: studentData.className,
+        absen: parseInt(studentData.absen, 10),
+        correct: correctCount,
+        wrong: wrongCount,
+        percentage,
+        violations: violationCount,
+        status: 'Selesai'
+      });
+
+      document.getElementById('result-student-summary').textContent =
+        `${studentData.name} • Kelas ${studentData.className} • No. Absen ${studentData.absen}`;
+      document.getElementById('result-correct').textContent = correctCount;
+      document.getElementById('result-wrong').textContent = wrongCount;
+      document.getElementById('result-percent').textContent = `${percentage}%`;
+      document.getElementById('result-grade').textContent = grade;
+      document.getElementById('result-time-left').textContent = formatTime(Math.max(0, remainingSeconds));
+      document.getElementById('result-violations').textContent = `${violationCount} kali`;
+
+      document.getElementById('cheat-modal').classList.add('hidden');
+      document.getElementById('exam-screen').classList.add('hidden');
+      document.getElementById('result-screen').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    document.getElementById('btn-restart').addEventListener('click', () => {
+      violationCount = 0;
+      document.getElementById('violation-count').textContent = '0';
+      document.getElementById('violation-badge').classList.remove('bg-red-50', 'border-red-300', 'text-red-700');
+      document.getElementById('violation-badge').classList.add('bg-emerald-50', 'border-emerald-200', 'text-emerald-700');
+      document.getElementById('timer-badge').classList.remove('bg-red-600');
+      document.getElementById('timer-badge').classList.add('bg-slate-900');
+
+      document.getElementById('result-screen').classList.add('hidden');
+      document.getElementById('start-screen').classList.remove('hidden');
+    });
+
+    document.getElementById('btn-blocked-home').addEventListener('click', () => {
+      document.getElementById('blocked-screen').classList.add('hidden');
+      document.getElementById('start-screen').classList.remove('hidden');
+    });
+
+    /* =====================================================================
+       PANEL GURU, EKSPOR EXCEL (.XLSX) & GOOGLE APPS SCRIPT
+    ===================================================================== */
+    document.getElementById('btn-open-teacher-pin').addEventListener('click', () => {
+      document.getElementById('teacher-pin-input').value = '';
+      document.getElementById('teacher-pin-error').classList.add('hidden');
+      document.getElementById('teacher-pin-modal').classList.remove('hidden');
+    });
+
+    document.getElementById('btn-cancel-pin').addEventListener('click', () => {
+      document.getElementById('teacher-pin-modal').classList.add('hidden');
+    });
+
+    document.getElementById('teacher-pin-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (document.getElementById('teacher-pin-input').value === TEACHER_PIN) {
+        document.getElementById('teacher-pin-modal').classList.add('hidden');
+        document.getElementById('start-screen').classList.add('hidden');
+        document.getElementById('teacher-panel').classList.remove('hidden');
+        document.getElementById('gas-url-input').value = localStorage.getItem(STORAGE_KEY_GAS_URL) || '';
+        renderTeacherPanel();
+      } else {
+        document.getElementById('teacher-pin-error').classList.remove('hidden');
+      }
+    });
+
+    document.getElementById('btn-close-teacher-panel').addEventListener('click', () => {
+      document.getElementById('teacher-panel').classList.add('hidden');
+      document.getElementById('start-screen').classList.remove('hidden');
+    });
+
+    function renderTeacherPanel() {
+      const tabsContainer = document.getElementById('teacher-class-tabs');
+      const tabs = ['SEMUA', ...CLASSES];
+      tabsContainer.innerHTML = tabs.map((t) => `
+        <button type="button" data-tab="${t}" class="teacher-tab px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer transition ${
+          activeTeacherTab === t ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+        }">${t === 'SEMUA' ? 'Semua' : t}</button>
+      `).join('');
+
+      tabsContainer.querySelectorAll('.teacher-tab').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeTeacherTab = btn.dataset.tab;
+          renderTeacherPanel();
+        });
+      });
+
+      const allData = loadResults();
+      const filtered = activeTeacherTab === 'SEMUA'
+        ? allData
+        : allData.filter((r) => r.className === activeTeacherTab);
+
+      const tbody = document.getElementById('teacher-table-body');
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="9" class="border border-slate-200 p-6 text-center text-slate-500">Belum ada data nilai untuk kategori ini.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map((r) => `
+        <tr class="hover:bg-slate-50">
+          <td class="border border-slate-200 p-2.5 whitespace-nowrap">${r.timestamp}</td>
+          <td class="border border-slate-200 p-2.5 font-semibold text-slate-800">${r.name}</td>
+          <td class="border border-slate-200 p-2.5 text-center">${r.className}</td>
+          <td class="border border-slate-200 p-2.5 text-center">${r.absen}</td>
+          <td class="border border-slate-200 p-2.5 text-center text-emerald-700 font-bold">${r.correct}</td>
+          <td class="border border-slate-200 p-2.5 text-center text-red-700 font-bold">${r.wrong}</td>
+          <td class="border border-slate-200 p-2.5 text-center font-bold">${r.percentage}%</td>
+          <td class="border border-slate-200 p-2.5 text-center">${r.violations}</td>
+          <td class="border border-slate-200 p-2.5 text-center">
+            <span class="px-2 py-0.5 rounded-full text-xs font-bold ${
+              r.status.includes('DIBLOKIR') ? 'bg-red-100 text-red-700' : 'bg-emerald-100 text-emerald-700'
+            }">${r.status}</span>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    document.getElementById('btn-export-xlsx').addEventListener('click', () => {
+      if (typeof XLSX === 'undefined') {
+        const fb = document.getElementById('gas-feedback');
+        fb.textContent = 'Library SheetJS belum termuat. Periksa koneksi internet Anda.';
+        fb.classList.remove('hidden');
+        return;
+      }
+      const allData = loadResults();
+      const formatRow = (r) => ({
+        'Waktu Submit': r.timestamp,
+        'Nama': r.name,
+        'Kelas': r.className,
+        'No. Absen': r.absen,
+        'Benar': r.correct,
+        'Salah': r.wrong,
+        'Nilai (%)': r.percentage,
+        'Pelanggaran': r.violations,
+        'Status': r.status
+      });
+
+      const wb = XLSX.utils.book_new();
+      const allSheet = XLSX.utils.json_to_sheet(allData.map(formatRow));
+      XLSX.utils.book_append_sheet(wb, allSheet, 'Rekap Semua');
+
+      CLASSES.forEach((cls) => {
+        const clsRows = allData.filter((r) => r.className === cls).map(formatRow);
+        const ws = XLSX.utils.json_to_sheet(clsRows.length ? clsRows : [{
+          'Waktu Submit': '', 'Nama': '', 'Kelas': cls, 'No. Absen': '', 'Benar': '', 'Salah': '', 'Nilai (%)': '', 'Pelanggaran': '', 'Status': ''
+        }]);
+        XLSX.utils.book_append_sheet(wb, ws, cls);
+      });
+
+      XLSX.writeFile(wb, 'Rekap_Nilai_Informatika_Kelas7.xlsx');
+    });
+
+    document.getElementById('btn-reset-class').addEventListener('click', () => {
+      if (activeTeacherTab === 'SEMUA') return;
+      const remaining = loadResults().filter((r) => r.className !== activeTeacherTab);
+      localStorage.setItem(STORAGE_KEY_RESULTS, JSON.stringify(remaining));
+      renderTeacherPanel();
+    });
+
+    document.getElementById('btn-reset-all').addEventListener('click', () => {
+      localStorage.removeItem(STORAGE_KEY_RESULTS);
+      renderTeacherPanel();
+    });
+
+    document.getElementById('btn-save-gas-url').addEventListener('click', () => {
+      const val = document.getElementById('gas-url-input').value.trim();
+      localStorage.setItem(STORAGE_KEY_GAS_URL, val);
+      const fb = document.getElementById('gas-feedback');
+      fb.textContent = 'URL Google Apps Script berhasil disimpan.';
+      fb.classList.remove('hidden');
+    });
+
+    document.getElementById('btn-copy-gas').addEventListener('click', () => {
+      const gasCode = `function doPost(e) {
+  var data = JSON.parse(e.postData.contents);
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var headers = ['Waktu Submit', 'Nama', 'Kelas', 'No. Absen', 'Benar', 'Salah', 'Nilai (%)', 'Pelanggaran', 'Status'];
+  var classes = ['7A','7B','7C','7D','7E','7F','7G','7H','7I','7J'];
+  classes.forEach(function(c) {
+    if (!ss.getSheetByName(c)) {
+      var sh = ss.insertSheet(c);
+      sh.appendRow(headers);
+    }
+  });
+  var sheet = ss.getSheetByName(data.className);
+  if (!sheet) return ContentService.createTextOutput('Invalid class');
+  var key = String(data.name).trim().toLowerCase() + '|' + String(data.className).trim().toUpperCase() + '|' + Number(data.absen);
+  var values = sheet.getDataRange().getValues();
+  for (var i = 1; i < values.length; i++) {
+    var rowKey = String(values[i][1]).trim().toLowerCase() + '|' + String(values[i][2]).trim().toUpperCase() + '|' + Number(values[i][3]);
+    if (rowKey === key) return ContentService.createTextOutput('Duplicate ignored');
+  }
+  sheet.appendRow([data.timestamp, data.name, data.className, data.absen, data.correct, data.wrong, data.percentage, data.violations, data.status]);
+  return ContentService.createTextOutput('OK');
+}`;
+      const ta = document.createElement('textarea');
+      ta.value = gasCode;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+
+      const fb = document.getElementById('gas-feedback');
+      fb.textContent = 'Kode Google Apps Script berhasil disalin ke clipboard!';
+      fb.classList.remove('hidden');
+    });
+  </script>
+</body>
+</html>
